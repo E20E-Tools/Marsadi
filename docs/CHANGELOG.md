@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Offline bundles are kept 3 days in Actions
+
+- The `airgap-*` artifacts of `publish.yml` expire after 3 days instead of the default. The files attached to the GitHub Release are unchanged.
+
 ## 2026-12-12 — Downloads and Archy use the Radari name
 
 - Downloaded file names, Archy's greeting and the channel placeholder say Radari. URLs, stored keys and ticket labels are unchanged.
