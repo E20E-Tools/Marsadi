@@ -229,7 +229,7 @@ jobs:
           chmod +x setup.sh update.sh selfhost/airgap/load.sh selfhost/scripts/*.sh
           bash selfhost/airgap/build-bundle.sh "$VERSION" "${{ matrix.arch }}" dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "airgap-${{ matrix.arch }}", path: "dist/*" }
+        with: { name: "airgap-${{ matrix.arch }}", path: "dist/*", retention-days: 3 }
 
   # The GitHub Release: notes from CHANGELOG.md, every file above attached. A manual run (offline
   # bundles rebuilt for a published version) replaces those files on the existing release.
