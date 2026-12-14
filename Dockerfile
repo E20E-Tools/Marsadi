@@ -38,7 +38,7 @@ RUN mkdir -p /out/data/storage /out/backups /out/backup-incoming /out/offsite &&
 
 # ---------- runtime ----------
 # Distroless: Node.js and the C/C++ runtime libraries only (no shell, no package manager).
-FROM gcr.io/distroless/nodejs${NODE_VERSION}-debian12:nonroot AS runtime
+FROM gcr.io/distroless/nodejs${NODE_VERSION}-debian13:nonroot AS runtime
 WORKDIR /app
 # Empty: the version comes from selfhost/VERSION (publish passes the tag, which must match it).
 ARG VERSION=

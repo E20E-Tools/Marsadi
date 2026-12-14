@@ -48,7 +48,9 @@ jobs:
           fi
           if git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null &&
              git diff --quiet --no-renames "$BASE" HEAD -- . ':(exclude)README.md' ':(exclude,glob)docs/**/*.md' \
-               ':(exclude).github/workflows/ci.yml' ':(exclude).github/workflows/publish.yml' ':(exclude).github/scripts/verify-local-image.sh'; then
+               ':(exclude).github/workflows/ci.yml' ':(exclude).github/workflows/publish.yml' ':(exclude).github/scripts/verify-local-image.sh' \
+               ':(exclude)Dockerfile'; then
+            # The self-host workflow exercises Dockerfile changes using the built runtime image.
             echo 'browser_unaffected=true' >> "$GITHUB_OUTPUT"
           fi
       - name: Validate the local release gate script

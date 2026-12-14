@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Patched runtime and signed image checks
+
+- Move the non-root Node.js image to Debian 13 and require a verdict signed by the local release coordinator. Add a candidate-only validation mode that does not promote release tags.
+
 ## 2026-12-15
 
 - Require a successful offline image check on server 131 before release tags are promoted. The gate was exercised against the current app digest on amd64 and arm64. No release was published during verification.
