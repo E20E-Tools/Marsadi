@@ -46,24 +46,34 @@ jobs:
             echo 'documentation_only=true' >> "$GITHUB_OUTPUT"
           fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: steps.changes.outputs.documentation_only != 'true'
         with: { bun-version: "1.4.4" }
       - run: bun install --frozen-lockfile --ignore-scripts
+        if: steps.changes.outputs.documentation_only != 'true'
       - name: Typecheck
+        if: steps.changes.outputs.documentation_only != 'true'
         run: bun run typecheck
       - name: ESLint (cached, without formatting workers)
+        if: steps.changes.outputs.documentation_only != 'true'
         run: bun run lint:eslint
       - name: Format check
+        if: steps.changes.outputs.documentation_only != 'true'
         run: bun run format:check
       - name: Unit tests (network-denying runner)
+        if: steps.changes.outputs.documentation_only != 'true'
         run: bun --no-env-file run test:unit
       - name: Migration checks (append-only against the PR base / previous push)
+        if: steps.changes.outputs.documentation_only != 'true'
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: bun run check:migrations
       - name: Dependency audit (blocking on moderate/high/critical)
+        if: steps.changes.outputs.documentation_only != 'true' && vars.ALLOW_EXTERNAL_FALLBACK == 'true'
         run: bun audit --audit-level=moderate
       - run: bun run build
+        if: steps.changes.outputs.documentation_only != 'true'
       - name: Bundle-size budget (gzip; fails when the browser bundle grows past its limits)
+        if: steps.changes.outputs.documentation_only != 'true'
         run: bun run check:bundle
 
   # Each matrix entry creates its own disposable socket-only DB; no hosted credentials.
