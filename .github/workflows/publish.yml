@@ -8,8 +8,14 @@ on:
   # Build and scan an untagged candidate, or rebuild offline bundles for an existing release.
   workflow_dispatch:
     inputs:
-      candidate: { description: "Validate a candidate without assigning release tags", type: boolean, default: false }
-      version: { description: "Published release tag for rebuilding offline bundles", required: false }
+      candidate:
+        {
+          description: "Validate a candidate without assigning release tags",
+          type: boolean,
+          default: false,
+        }
+      version:
+        { description: "Published release tag for rebuilding offline bundles", required: false }
 permissions: { contents: read, packages: write }
 concurrency:
   group: publish-${{ github.run_id }}
