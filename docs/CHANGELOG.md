@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15
+
+- Require a successful offline image check on server 131 before release tags are promoted. The gate was exercised against the current app digest on amd64 and arm64. No release was published during verification.
+
+
 ## 2026-12-12 — Downloads and Archy use the Radari name
 
 - Downloaded file names, Archy's greeting and the channel placeholder say Radari. URLs, stored keys and ticket labels are unchanged.

@@ -10,14 +10,18 @@ on:
     inputs:
       version: { description: "Published release (tag), e.g. 0.1.12", required: true }
 permissions: { contents: read, packages: write }
+concurrency:
+  group: publish-${{ github.run_id }}
+  cancel-in-progress: false
 jobs:
   image:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: read
       packages: write
+      statuses: write
       id-token: write # keyless cosign signature (Sigstore) and attestations
       attestations: write
       artifact-metadata: write # storage record linking the attestation to the pushed image
@@ -28,19 +32,25 @@ jobs:
         run: |
           test "$(cat selfhost/VERSION)" = "$GITHUB_REF_NAME"
           grep -qx "RADAR_VERSION=$GITHUB_REF_NAME" selfhost.env.example
-      - name: Build and push (amd64, arm64)
+      - name: Build the candidate by digest (amd64, arm64)
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx create --use
           image=ghcr.io/e20e-tools/tech-radar-selfhost
           upstream=$(git log -1 --format=%H --grep='^Upstream sync: merge' || true)
-          docker buildx build --platform linux/amd64,linux/arm64 --push --metadata-file /tmp/meta.json \
+          docker buildx build --platform linux/amd64,linux/arm64 --metadata-file /tmp/meta.json \
+            --output "type=image,name=$image,push-by-digest=true,name-canonical=true,push=true" \
             --build-arg VERSION="$GITHUB_REF_NAME" --build-arg UPSTREAM_COMMIT="$upstream" \
             --build-arg GIT_COMMIT_SHA="$GITHUB_SHA" \
-            -t "$image:$GITHUB_REF_NAME" -t "$image:latest" .
+            .
           echo "IMAGE=$image" >>"$GITHUB_ENV"
           echo "DIGEST=$(jq -r '."containerimage.digest"' /tmp/meta.json)" >>"$GITHUB_ENV"
+      - name: Require local approval for the app image
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          bash .github/scripts/verify-local-image.sh request app "$DIGEST"
+          bash .github/scripts/verify-local-image.sh wait app "$DIGEST"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the image (keyless, by digest)
         run: cosign sign --yes "$IMAGE@$DIGEST"
@@ -67,9 +77,12 @@ jobs:
           push-to-registry: true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: sbom, path: tech-radar-selfhost.spdx.json }
+      - name: Publish the signed and approved app digest
+        run: docker buildx imagetools create --prefer-index=false -t "$IMAGE:$GITHUB_REF_NAME" -t "$IMAGE:latest" "$IMAGE@$DIGEST"
 
   # The chart as an OCI artifact: oci://ghcr.io/e20e-tools/charts/tech-radar
   chart:
+    needs: [image, operator]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -164,10 +177,11 @@ jobs:
   operator:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     permissions:
       contents: read
       packages: write
+      statuses: write
       id-token: write # keyless cosign signature (Sigstore) and attestations
       attestations: write
       artifact-metadata: write # storage record linking the attestation to the pushed image
@@ -179,19 +193,28 @@ jobs:
           csv=deploy/operator/bundle/manifests/tech-radar.clusterserviceversion.yaml
           test "$(yq .spec.version "$csv")" = "$GITHUB_REF_NAME"
           tar -C deploy/operator -czf "tech-radar-operator-bundle-$GITHUB_REF_NAME.tar.gz" bundle
-      - name: Build and push the operator image (amd64, arm64) and the bundle image
+      - name: Build the operator and bundle candidates by digest
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx create --use
           op=ghcr.io/e20e-tools/tech-radar-operator
           # Only files copied onto the multi-arch helm-operator base: no emulation needed.
-          docker buildx build --platform linux/amd64,linux/arm64 --push -f deploy/operator/Dockerfile \
-            --metadata-file /tmp/meta.json -t "$op:$GITHUB_REF_NAME" -t "$op:latest" .
+          docker buildx build --platform linux/amd64,linux/arm64 -f deploy/operator/Dockerfile \
+            --output "type=image,name=$op,push-by-digest=true,name-canonical=true,push=true" --metadata-file /tmp/meta.json .
           echo "OP=$op" >>"$GITHUB_ENV"
           echo "DIGEST=$(jq -r '."containerimage.digest"' /tmp/meta.json)" >>"$GITHUB_ENV"
-          docker buildx build --push -f deploy/operator/bundle.Dockerfile \
-            -t "$op-bundle:$GITHUB_REF_NAME" deploy/operator
+          docker buildx build --platform linux/amd64 -f deploy/operator/bundle.Dockerfile \
+            --output "type=image,name=$op-bundle,push-by-digest=true,name-canonical=true,push=true" \
+            --metadata-file /tmp/bundle.json deploy/operator
+          echo "BUNDLE_DIGEST=$(jq -r '."containerimage.digest"' /tmp/bundle.json)" >>"$GITHUB_ENV"
+      - name: Require local approval for both operator images
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          bash .github/scripts/verify-local-image.sh request operator "$DIGEST"
+          bash .github/scripts/verify-local-image.sh request bundle "$BUNDLE_DIGEST"
+          bash .github/scripts/verify-local-image.sh wait operator "$DIGEST"
+          bash .github/scripts/verify-local-image.sh wait bundle "$BUNDLE_DIGEST"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the operator image (keyless, by digest)
         run: cosign sign --yes "$OP@$DIGEST"
@@ -203,6 +226,10 @@ jobs:
           push-to-registry: true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: operator-bundle, path: "tech-radar-operator-bundle-*.tar.gz" }
+      - name: Publish the approved operator and bundle digests
+        run: |
+          docker buildx imagetools create --prefer-index=false -t "$OP:$GITHUB_REF_NAME" -t "$OP:latest" "$OP@$DIGEST"
+          docker buildx imagetools create --prefer-index=false -t "$OP-bundle:$GITHUB_REF_NAME" "$OP-bundle@$BUNDLE_DIGEST"
 
   # Offline (air-gapped) bundles of the published image, for the GitHub Release (docs/en/airgap.md).
   airgap:
