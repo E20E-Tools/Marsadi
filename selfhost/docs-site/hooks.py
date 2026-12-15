@@ -3,8 +3,8 @@ GitHub; images there (e.g. ../../selfhost/diagrams/*.svg) are served from raw.gi
 import posixpath
 import re
 
-REPO = "https://github.com/E20E-Tools/Radari/blob/main/"
-RAW = "https://raw.githubusercontent.com/E20E-Tools/Radari/main/"
+REPO = "https://github.com/E20E-Tools/Marsadi/blob/main/"
+RAW = "https://raw.githubusercontent.com/E20E-Tools/Marsadi/main/"
 LINK = re.compile(r"(!\[[^\]]*\]|\])\((?!https?:|#|mailto:)([^)\s]+)\)")
 
 

@@ -7,13 +7,13 @@ export const Route = createFileRoute("/_authenticated/manage_/help")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Admin guide — Radari" },
+      { title: "Admin guide — Marsadi" },
       {
         name: "description",
         content:
           "How admins manage users, guest access, technologies, requests, designs and AI settings.",
       },
-      { property: "og:title", content: "Admin guide — Radari" },
+      { property: "og:title", content: "Admin guide — Marsadi" },
       {
         property: "og:description",
         content:

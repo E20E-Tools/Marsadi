@@ -193,7 +193,7 @@ describe("diagram rebuild (GitHub workflow_dispatch)", () => {
     expect(rebuildTarget({})).toBeNull();
     expect(rebuildTarget({ GITHUB_DIAGRAMS_TOKEN: "t" })).toEqual({
       token: "t",
-      repo: "E20E-Tools/Radari-Main",
+      repo: "E20E-Tools/Marsadi-Main",
       ref: "main",
     });
     expect(
@@ -212,7 +212,7 @@ describe("diagram rebuild (GitHub workflow_dispatch)", () => {
     const env = { GITHUB_DIAGRAMS_TOKEN: SECRET };
     expect(await dispatchDiagramsWorkflow(env, ok(204))).toEqual({ ok: true });
     expect(calls[0]?.url).toBe(
-      "https://api.github.com/repos/E20E-Tools/Radari-Main/actions/workflows/architecture-diagrams.yml/dispatches",
+      "https://api.github.com/repos/E20E-Tools/Marsadi-Main/actions/workflows/architecture-diagrams.yml/dispatches",
     );
     expect(calls[0]?.init.redirect).toBe("manual");
     expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ ref: "main" });

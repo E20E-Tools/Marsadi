@@ -10,13 +10,13 @@ export const Route = createFileRoute("/timeline")({
   beforeLoad: () => guardFeatureRoute("timeline"),
   head: () => ({
     meta: [
-      { title: "Radar Timeline — Radari" },
+      { title: "Radar Timeline — Marsadi" },
       {
         name: "description",
         content:
           "How the radar changed over time: quadrant counts and technologies entering or leaving.",
       },
-      { property: "og:title", content: "Radar Timeline — Radari" },
+      { property: "og:title", content: "Radar Timeline — Marsadi" },
       {
         property: "og:description",
         content: "Quadrant counts over time and every technology that entered or left the radar.",

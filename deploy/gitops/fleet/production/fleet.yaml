@@ -2,7 +2,7 @@
 defaultNamespace: tech-radar-production
 helm:
   releaseName: tech-radar
-  repo: https://e20e-tools.github.io/Radari
+  repo: https://e20e-tools.github.io/Marsadi
   chart: tech-radar
   version: 1.0.26
   valuesFiles:

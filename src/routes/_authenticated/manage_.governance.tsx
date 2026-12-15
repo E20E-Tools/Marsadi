@@ -6,13 +6,13 @@ export const Route = createFileRoute("/_authenticated/manage_/governance")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Governance center — Radari" },
+      { title: "Governance center — Marsadi" },
       {
         name: "description",
         content:
           "Admin-only security and compliance status, pre-publish checks, operational health and admin change review.",
       },
-      { property: "og:title", content: "Governance center — Radari" },
+      { property: "og:title", content: "Governance center — Marsadi" },
       {
         property: "og:description",
         content: "Security, publishing checks, health and four-eyes review of admin changes.",

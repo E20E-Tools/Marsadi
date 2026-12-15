@@ -24,9 +24,9 @@ export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Sign in — Radari" },
+      { title: "Sign in — Marsadi" },
       { name: "description", content: "Sign in to your Technology Radar account." },
-      { property: "og:title", content: "Sign in — Radari" },
+      { property: "og:title", content: "Sign in — Marsadi" },
       { property: "og:description", content: "Sign in to your Technology Radar account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

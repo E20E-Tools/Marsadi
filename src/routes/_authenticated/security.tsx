@@ -8,13 +8,13 @@ export const Route = createFileRoute("/_authenticated/security")({
   beforeLoad: () => guardFeatureRoute("security_audit"),
   head: () => ({
     meta: [
-      { title: "Security audit — Radari" },
+      { title: "Security audit — Marsadi" },
       {
         name: "description",
         content:
           "Read-only security audit: unauthorized attempts, rate limits, sensitive admin changes and sign-in activity.",
       },
-      { property: "og:title", content: "Security audit — Radari" },
+      { property: "og:title", content: "Security audit — Marsadi" },
       {
         property: "og:description",
         content: "Security events and investigation for the technology radar administrators.",

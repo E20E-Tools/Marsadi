@@ -51,7 +51,7 @@ export function teamsCard(c: CardInput) {
               facts: c.facts.map((f) => ({ title: f.en, value: f.value || "—" })),
             },
           ],
-          actions: [{ type: "Action.OpenUrl", title: "Open in Radari", url: c.url }],
+          actions: [{ type: "Action.OpenUrl", title: "Open in Marsadi", url: c.url }],
         },
       },
     ],
@@ -62,12 +62,12 @@ export function teamsCard(c: CardInput) {
 export function ringMoveCardInput(event: ItemEvent, m: RingMove): CardInput {
   const en =
     event === "added"
-      ? "added to Radari"
+      ? "added to Marsadi"
       : event === "removed"
-        ? "removed from Radari"
+        ? "removed from Marsadi"
         : event === "assessment_approved"
           ? "assessment approved"
-          : "moved on Radari";
+          : "moved on Marsadi";
   return {
     titleEn: `${m.name} ${en}`,
     url: m.url,

@@ -46,12 +46,12 @@ export const Route = createFileRoute("/_authenticated/requests_/$requestId")({
   beforeLoad: () => guardFeatureRoute("requests"),
   head: () => ({
     meta: [
-      { title: "Request — Radari" },
+      { title: "Request — Marsadi" },
       {
         name: "description",
         content: "Timeline, conversation, files and decision for one technology request.",
       },
-      { property: "og:title", content: "Request — Radari" },
+      { property: "og:title", content: "Request — Marsadi" },
       {
         property: "og:description",
         content: "Follow one technology request from submission to the radar.",

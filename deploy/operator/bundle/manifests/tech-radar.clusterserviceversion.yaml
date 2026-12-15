@@ -28,7 +28,7 @@ metadata:
     containerImage: ghcr.io/e20e-tools/tech-radar-operator:1.0.26
     createdAt: "2026-12-05T00:00:00Z"
     description: Self-hosted Tech Radar (technology radar, requests and governance) with its own PostgreSQL, backups and monitoring.
-    repository: https://github.com/E20E-Tools/Radari
+    repository: https://github.com/E20E-Tools/Marsadi
     support: E20E-Tools
     operators.operatorframework.io/builder: operator-sdk-v1.42.3
     operators.operatorframework.io/project_layout: helm.sdk.operatorframework.io/v1
@@ -50,7 +50,7 @@ spec:
 
     The operator installs and keeps up to date the Tech Radar Helm chart. Each `TechRadar` resource
     is one installation; its `spec` holds the chart values
-    ([values reference](https://github.com/E20E-Tools/Radari/blob/main/deploy/helm/tech-radar/values.yaml)).
+    ([values reference](https://github.com/E20E-Tools/Marsadi/blob/main/deploy/helm/tech-radar/values.yaml)).
 
     ### What gets deployed
     * the Tech Radar site (the database is brought up to date automatically on start) and its scheduled jobs
@@ -83,7 +83,7 @@ spec:
       the Route (`openshift.enabled: true`)
     * optional: the Prometheus Operator for `metrics.enabled: true`
 
-    Documentation: https://e20e-tools.github.io/Radari/docs/
+    Documentation: https://e20e-tools.github.io/Marsadi/docs/
   version: 1.0.26
   minKubeVersion: 1.25.0
   maturity: alpha
@@ -95,9 +95,9 @@ spec:
       email: 334293529+e20etools@users.noreply.github.com
   links:
     - name: Source
-      url: https://github.com/E20E-Tools/Radari
+      url: https://github.com/E20E-Tools/Marsadi
     - name: Documentation
-      url: https://e20e-tools.github.io/Radari/docs/
+      url: https://e20e-tools.github.io/Marsadi/docs/
   keywords:
     - tech-radar
     - technology radar

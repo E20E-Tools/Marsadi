@@ -8,12 +8,12 @@ export const Route = createFileRoute("/_authenticated/usage")({
   beforeLoad: () => guardFeatureRoute("usage_discovery"),
   head: () => ({
     meta: [
-      { title: "Technology usage — Radari" },
+      { title: "Technology usage — Marsadi" },
       {
         name: "description",
         content: "Which repositories use each technology, and where the radar and the code differ.",
       },
-      { property: "og:title", content: "Technology usage — Radari" },
+      { property: "og:title", content: "Technology usage — Marsadi" },
       {
         property: "og:description",
         content: "Technology usage discovered from dependency manifests.",
