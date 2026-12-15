@@ -80,13 +80,13 @@ export const Route = createFileRoute("/_authenticated/ai-suggest")({
   notFoundComponent: () => <AiSuggestNotFound />,
   head: () => ({
     meta: [
-      { title: "AI Suggest — Radari" },
+      { title: "AI Suggest — Marsadi" },
       {
         name: "description",
         content:
           "Monthly AI search for new radar candidates and ring-move reviews, with admin approval, reports and run history.",
       },
-      { property: "og:title", content: "AI Suggest — Radari" },
+      { property: "og:title", content: "AI Suggest — Marsadi" },
       {
         property: "og:description",
         content:

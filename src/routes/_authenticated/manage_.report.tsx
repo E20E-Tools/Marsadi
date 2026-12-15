@@ -13,13 +13,13 @@ export const Route = createFileRoute("/_authenticated/manage_/report")({
   },
   head: () => ({
     meta: [
-      { title: "Reports — Radari" },
+      { title: "Reports — Marsadi" },
       {
         name: "description",
         content:
           "Select, filter and export radar reports, activity and visitor analytics in one place.",
       },
-      { property: "og:title", content: "Reports — Radari" },
+      { property: "og:title", content: "Reports — Marsadi" },
       {
         property: "og:description",
         content:

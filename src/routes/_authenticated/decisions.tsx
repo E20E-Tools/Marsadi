@@ -19,12 +19,12 @@ export const Route = createFileRoute("/_authenticated/decisions")({
   beforeLoad: () => guardFeatureRoute("governance_committee"),
   head: () => ({
     meta: [
-      { title: "Committee decisions — Radari" },
+      { title: "Committee decisions — Marsadi" },
       {
         name: "description",
         content: "What the technology governance committee decided, and why.",
       },
-      { property: "og:title", content: "Committee decisions — Radari" },
+      { property: "og:title", content: "Committee decisions — Marsadi" },
       { property: "og:description", content: "The public log of governance committee decisions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

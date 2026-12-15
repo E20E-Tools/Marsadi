@@ -16,12 +16,12 @@ export const Route = createFileRoute("/sections/$sectionId")({
   beforeLoad: () => guardFeatureRoute("sections"),
   head: ({ params }) => ({
     meta: [
-      { title: `${params.sectionId} — Radar Section | Radari` },
+      { title: `${params.sectionId} — Radar Section | Marsadi` },
       {
         name: "description",
         content: "Explore this radar section's technologies, adoption rings and plotted locations.",
       },
-      { property: "og:title", content: `${params.sectionId} — Radar Section | Radari` },
+      { property: "og:title", content: `${params.sectionId} — Radar Section | Marsadi` },
       {
         property: "og:description",
         content:

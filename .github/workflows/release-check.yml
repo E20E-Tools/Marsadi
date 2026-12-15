@@ -30,13 +30,13 @@ permissions:
 env:
   # The chart signing key (selfhost/docs: chart signing). Changing the key means changing this.
   KEY_FINGERPRINT: FBF46CF4F02FC8860B6CC792511B4E46A2EA43B9
-  PAGES: https://e20e-tools.github.io/Radari
+  PAGES: https://e20e-tools.github.io/Marsadi
   IMAGE: ghcr.io/e20e-tools/tech-radar-selfhost
 
 jobs:
   publish-failed:
     if: >-
-      contains(fromJSON('["E20E-Tools/tech-radar-selfhost","E20E-Tools/Radari"]'), github.repository) &&
+      contains(fromJSON('["E20E-Tools/tech-radar-selfhost","E20E-Tools/Marsadi"]'), github.repository) &&
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion != 'success' &&
@@ -65,7 +65,7 @@ jobs:
 
   check:
     if: >-
-      contains(fromJSON('["E20E-Tools/tech-radar-selfhost","E20E-Tools/Radari"]'), github.repository) &&
+      contains(fromJSON('["E20E-Tools/tech-radar-selfhost","E20E-Tools/Marsadi"]'), github.repository) &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-24.04
@@ -138,7 +138,7 @@ jobs:
     # An expired key can make chart signatures fail to verify. Each release republishes the key
     # (publish-chart.sh copies pgp-public-key.asc to Pages), so an extended key shows up there.
     if: >-
-      contains(fromJSON('["E20E-Tools/tech-radar-selfhost","E20E-Tools/Radari"]'), github.repository) &&
+      contains(fromJSON('["E20E-Tools/tech-radar-selfhost","E20E-Tools/Marsadi"]'), github.repository) &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 5

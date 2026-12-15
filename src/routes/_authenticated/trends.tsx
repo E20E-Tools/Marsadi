@@ -40,12 +40,12 @@ export const Route = createFileRoute("/_authenticated/trends")({
   beforeLoad: () => guardFeatureRoute("trends"),
   head: () => ({
     meta: [
-      { title: "Technology trends — Radari" },
+      { title: "Technology trends — Marsadi" },
       {
         name: "description",
         content: "Technology ring movement, monthly distributions and quadrant health.",
       },
-      { property: "og:title", content: "Technology trends — Radari" },
+      { property: "og:title", content: "Technology trends — Marsadi" },
       {
         property: "og:description",
         content: "Explore historical radar movement and technology adoption trends.",

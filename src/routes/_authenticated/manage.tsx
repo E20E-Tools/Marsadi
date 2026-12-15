@@ -34,12 +34,12 @@ export const Route = createFileRoute("/_authenticated/manage")({
   },
   head: () => ({
     meta: [
-      { title: "Settings — Radari" },
+      { title: "Settings — Marsadi" },
       {
         name: "description",
         content: "Manage technologies, appearance, people, AI, integrations and your preferences.",
       },
-      { property: "og:title", content: "Settings — Radari" },
+      { property: "og:title", content: "Settings — Marsadi" },
       {
         property: "og:description",
         content: "One place for radar content, appearance, access and system settings.",

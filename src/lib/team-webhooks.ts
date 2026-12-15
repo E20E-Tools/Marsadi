@@ -71,7 +71,7 @@ export function slackRingMove(m: RingMove) {
     blocks: [
       {
         type: "header",
-        text: { type: "plain_text", text: `${head} ${m.name} moved on Radari` },
+        text: { type: "plain_text", text: `${head} ${m.name} moved on Marsadi` },
       },
       {
         type: "section",
@@ -108,7 +108,7 @@ export function teamsRingMove(m: RingMove) {
               size: "Large",
               weight: "Bolder",
               wrap: true,
-              text: `${m.name} moved on Radari`,
+              text: `${m.name} moved on Marsadi`,
             },
             {
               type: "FactSet",
@@ -129,10 +129,10 @@ export function teamsRingMove(m: RingMove) {
 }
 
 export function testPayload(kind: WebhookKind, site = siteUrl()) {
-  const text = "✅ Radari test ping — webhook connection verified.";
+  const text = "✅ Marsadi test ping — webhook connection verified.";
   if (kind === "slack") return { text };
   return teamsCard({
-    titleEn: "✅ Radari test message — connection verified",
+    titleEn: "✅ Marsadi test message — connection verified",
     facts: [],
     url: site,
   });
@@ -220,8 +220,8 @@ export function retryAfterMs(value: string | null, now = Date.now()): number {
 export function eventPayload(kind: WebhookKind, event: ItemEvent, move: RingMove) {
   if (event === "ring_move") return kind === "slack" ? slackRingMove(move) : teamsRingMove(move);
   const label = {
-    added: "added to Radari",
-    removed: "removed from Radari",
+    added: "added to Marsadi",
+    removed: "removed from Marsadi",
     assessment_approved: "assessment approved",
   }[event];
   const text = `${move.name}: ${label}\nQuadrant: ${move.quadrant || "—"}\nRing: ${cap(move.toRing)}\nTech champion: ${move.champion || "Not set"}\n${move.reason || ""}`;

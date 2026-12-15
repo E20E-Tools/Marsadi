@@ -12,14 +12,14 @@ installation (a backup first, your settings kept).
 
 ```sh
 # Own server: Docker, the firewall and the rest of prepare-server.sh, then the setup wizard
-curl -fsSL https://raw.githubusercontent.com/E20E-Tools/Radari/main/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/E20E-Tools/Marsadi/main/deploy/install.sh | sudo bash
 # The Kubernetes or Rancher cluster kubectl points to (installs kubectl and helm when missing)
-curl -fsSL https://raw.githubusercontent.com/E20E-Tools/Radari/main/deploy/install.sh | bash -s -- --target kubernetes
+curl -fsSL https://raw.githubusercontent.com/E20E-Tools/Marsadi/main/deploy/install.sh | bash -s -- --target kubernetes
 ```
 
 ```powershell
 # Windows, Docker Desktop (offers to install it with winget when it is missing)
-irm https://raw.githubusercontent.com/E20E-Tools/Radari/main/deploy/install.ps1 | iex
+irm https://raw.githubusercontent.com/E20E-Tools/Marsadi/main/deploy/install.ps1 | iex
 ```
 
 | Option (`install.sh`) | `install.ps1` | Environment       | What it does                                                                                                         |
@@ -53,7 +53,7 @@ As a user with sudo rights (not root):
 
 ```sh
 sudo mkdir /opt/tech-radar && sudo chown "$USER" /opt/tech-radar
-git clone https://github.com/E20E-Tools/Radari.git /opt/tech-radar
+git clone https://github.com/E20E-Tools/Marsadi.git /opt/tech-radar
 cd /opt/tech-radar
 git checkout "$(git describe --tags --abbrev=0)"   # the newest release tag
 sudo ./prepare-server.sh        # Docker Engine + Compose, cron, NFS client, clock, swap, firewall
@@ -138,20 +138,20 @@ version before you install it:
 
 ```sh
 v=0.1.13
-# Versions released before the repository was renamed to Radari were signed as tech-radar-selfhost:
-id='^https://github.com/E20E-Tools/(Radari|tech-radar-selfhost)/.github/workflows/publish.yml@refs/tags/'
+# Versions released before the repository was renamed to Marsadi were signed as tech-radar-selfhost:
+id='^https://github.com/E20E-Tools/(Marsadi|tech-radar-selfhost)/.github/workflows/publish.yml@refs/tags/'
 cosign verify ghcr.io/e20e-tools/tech-radar-selfhost:$v   --certificate-identity-regexp "$id" --certificate-oidc-issuer https://token.actions.githubusercontent.com
 cosign verify ghcr.io/e20e-tools/charts/tech-radar:$v   --certificate-identity-regexp "$id" --certificate-oidc-issuer https://token.actions.githubusercontent.com
-gh attestation verify oci://ghcr.io/e20e-tools/tech-radar-selfhost:$v -R E20E-Tools/Radari
+gh attestation verify oci://ghcr.io/e20e-tools/tech-radar-selfhost:$v -R E20E-Tools/Marsadi
 ```
 
 Releases up to 0.1.12 are not signed. From 0.1.14 the files attached to each GitHub Release (offline
 bundles, chart, operator bundle, SBOM) also have a build provenance attestation:
-`gh attestation verify FILE -R E20E-Tools/Radari`.
+`gh attestation verify FILE -R E20E-Tools/Marsadi`.
 
 When the chart is GPG-signed (a `.prov` file next to it in the Helm repository and on the GitHub
 Release), Helm checks it too: import the key from
-`https://e20e-tools.github.io/Radari/pgp-public-key.asc`, then
+`https://e20e-tools.github.io/Marsadi/pgp-public-key.asc`, then
 `helm install --verify ...` or `helm verify tech-radar-X.Y.Z.tgz`.
 
 ## Without containers

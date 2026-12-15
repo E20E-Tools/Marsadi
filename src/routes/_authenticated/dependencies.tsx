@@ -36,9 +36,9 @@ export const Route = createFileRoute("/_authenticated/dependencies")({
   beforeLoad: () => guardFeatureRoute("dependencies"),
   head: () => ({
     meta: [
-      { title: "Dependency map — Radari" },
+      { title: "Dependency map — Marsadi" },
       { name: "description", content: "Explore typed technology dependencies and integrations." },
-      { property: "og:title", content: "Dependency map — Radari" },
+      { property: "og:title", content: "Dependency map — Marsadi" },
       { property: "og:description", content: "Interactive technology relationship network." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -9,7 +9,7 @@ import {
 } from "./site-look";
 
 const stored = {
-  title: "Radari",
+  title: "Marsadi",
   size: 640,
   navMenu: [{ id: "x" }],
   colorTheme: "emerald",

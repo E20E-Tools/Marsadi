@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-15 · [Marsadi name and repository references](archive/2026-12-15-app-name.md)
+
 ## 2026-12-15 — Patched runtime and signed image checks
 
 - Move the non-root Node.js image to Debian 13 and require a verdict signed by the local release coordinator. Add a candidate-only validation mode that does not promote release tags.

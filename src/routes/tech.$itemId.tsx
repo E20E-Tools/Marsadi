@@ -119,7 +119,7 @@ export const Route = createFileRoute("/tech/$itemId")({
     const desc =
       (loaderData?.description ?? "").replace(/\s+/g, " ").trim().slice(0, 160) ||
       `Ring, guidance, licensing and change history for ${name}.`;
-    const title = `${name} | Radari`;
+    const title = `${name} | Marsadi`;
     const canonical = `${siteUrl()}/tech/${encodeURIComponent(params.itemId)}`;
     return {
       meta: [
