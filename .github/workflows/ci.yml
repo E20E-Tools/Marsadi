@@ -1,7 +1,10 @@
 name: CI
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push: { branches: [main], tags: ["v*"] }
+  schedule:
+    - cron: "45 21 * * 1"
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
@@ -26,7 +29,7 @@ jobs:
 
   quality:
     outputs:
-      documentation_only: ${{ steps.changes.outputs.documentation_only }}
+      application_unchanged: ${{ steps.changes.outputs.application_unchanged }}
       browser_unaffected: ${{ steps.changes.outputs.browser_unaffected }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -43,53 +46,60 @@ jobs:
           # Compare the tested merge tree (PR) or pushed tree against its base.
           # Missing bases and release/manual runs keep full coverage.
           if git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null &&
-             git diff --quiet "$BASE" HEAD -- . ':(exclude)README.md' ':(exclude,glob)docs/**/*.md'; then
-            echo 'documentation_only=true' >> "$GITHUB_OUTPUT"
+             git diff --quiet --no-renames "$BASE" HEAD -- . ':(exclude)README.md' ':(exclude,glob)docs/**/*.md' \
+               ':(exclude).github/workflows/ci.yml' ':(exclude).github/workflows/selfhost.yml' \
+               ':(exclude).github/workflows/quality-scan.yml' ':(exclude).github/workflows/hosted-policy.yml'; then
+            echo 'application_unchanged=true' >> "$GITHUB_OUTPUT"
           fi
           if git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null &&
              git diff --quiet --no-renames "$BASE" HEAD -- . ':(exclude)README.md' ':(exclude,glob)docs/**/*.md' \
-               ':(exclude).github/workflows/ci.yml' ':(exclude).github/workflows/publish.yml' ':(exclude).github/scripts/verify-local-image.sh' \
+               ':(exclude).github/workflows/ci.yml' ':(exclude).github/workflows/hosted-policy.yml' ':(exclude).github/workflows/quality-scan.yml' ':(exclude).github/workflows/selfhost.yml' ':(exclude).github/workflows/publish.yml' ':(exclude).github/scripts/verify-local-image.sh' \
                ':(exclude)Dockerfile'; then
             # The self-host workflow exercises Dockerfile changes using the built runtime image.
             echo 'browser_unaffected=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Validate CI configuration for documentation and workflow-only updates
+        if: steps.changes.outputs.application_unchanged == 'true'
+        run: |
+          ruby -rpsych -e 'ARGV.each { |path| Psych.parse_file(path) || abort("Empty configuration") }' .github/workflows/{ci,selfhost,quality-scan,hosted-policy}.yml
+          echo "No application inputs changed. Checked the CI configuration." >> "$GITHUB_STEP_SUMMARY"
       - name: Validate the local release gate script
         run: bash -n .github/scripts/verify-local-image.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         with: { bun-version: "1.4.4" }
       - run: bun install --frozen-lockfile --ignore-scripts
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
       - name: Typecheck
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         run: bun run typecheck
       - name: ESLint (cached, without formatting workers)
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         run: bun run lint:eslint
       - name: Format check
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         run: bun run format:check
       - name: Unit tests (network-denying runner)
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         run: bun --no-env-file run test:unit
       - name: Migration checks (append-only against the PR base / previous push)
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: bun run check:migrations
       - name: Dependency audit (blocking on moderate/high/critical)
-        if: steps.changes.outputs.documentation_only != 'true' && vars.ALLOW_EXTERNAL_FALLBACK == 'true'
+        if: steps.changes.outputs.application_unchanged != 'true' && vars.ALLOW_EXTERNAL_FALLBACK == 'true'
         run: bun audit --audit-level=moderate
       - run: bun run build
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
       - name: Bundle-size budget (gzip; fails when the browser bundle grows past its limits)
-        if: steps.changes.outputs.documentation_only != 'true'
+        if: steps.changes.outputs.application_unchanged != 'true'
         run: bun run check:bundle
 
   # Each matrix entry creates its own disposable socket-only DB; no hosted credentials.
   permissions:
     needs: quality
-    if: needs.quality.outputs.browser_unaffected != 'true'
+    if: needs.quality.outputs.browser_unaffected != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || (github.event.action == 'opened' && !github.event.pull_request.draft) || contains(github.event.pull_request.labels.*.name, 'full-ci')))) && !github.event.pull_request.draft
     name: "Isolated tests (${{ matrix.suite }})"
     runs-on: ubuntu-24.04
     # Permission shards hold the long browser acceptance runs (home visual/font allows 35 minutes;

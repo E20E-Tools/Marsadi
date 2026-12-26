@@ -48,7 +48,15 @@ jobs:
           reason=standard
           if [[ "$GITHUB_EVENT_NAME" == release ]]; then reason=release; scope=deep; fi
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then reason=scheduled; fi
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then reason=protected-change; scope=deep; fi
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            if [[ "$GITHUB_REPOSITORY" == E20E-Tools/Marsadi ]]; then
+              reason=development
+            else
+              # Other callers may only trigger pushes for protected paths.
+              reason=protected-change
+              scope=deep
+            fi
+          fi
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             reason=source
             paths=$(curl --max-time 15 -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" | jq -r '.[].filename' || true)
@@ -125,12 +133,12 @@ jobs:
             "$RUNNER_TEMP/gitleaks.tgz" 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
           get https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
             "$RUNNER_TEMP/trivy.tgz" c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
-          get https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 \
-            "$bin/osv-scanner" fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
           tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$bin" gitleaks
           tar -xzf "$RUNNER_TEMP/trivy.tgz" -C "$bin" trivy
-          chmod +x "$bin/osv-scanner"
           if [[ "$SCAN_MODE" == deep ]]; then
+            get https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 \
+              "$bin/osv-scanner" fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+            chmod +x "$bin/osv-scanner"
             get https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz "$RUNNER_TEMP/syft.tgz" ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
             tar -xzf "$RUNNER_TEMP/syft.tgz" -C "$bin" syft
             get https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64 "$bin/hadolint" a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244

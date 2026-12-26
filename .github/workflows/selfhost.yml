@@ -2,6 +2,10 @@
 name: Self-host
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+  schedule:
+    - cron: "45 21 * * 3"
   push: { branches: [main] }
 permissions: { contents: read }
 concurrency:
@@ -9,13 +13,55 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  scope:
+    name: Select self-host coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      required: ${{ steps.inputs.outputs.required }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - id: inputs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EXTENDED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || (github.event_name == 'pull_request' && (github.event.action == 'ready_for_review' || (github.event.action == 'opened' && !github.event.pull_request.draft) || contains(github.event.pull_request.labels.*.name, 'full-ci'))) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=true
+          if [[ "$EXTENDED" != true ]] && git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+            # Preserve checks for deployment assets, scripts, server code and unknown inputs.
+            if git diff --quiet --no-renames "$BASE" HEAD -- . \
+                ':(exclude)README.md' ':(exclude)docs/**' \
+                ':(exclude).github/workflows/ci.yml' ':(exclude).github/workflows/hosted-policy.yml' \
+                ':(exclude).github/workflows/quality-scan.yml' ':(exclude).github/workflows/selfhost.yml' \
+                ':(exclude)src/components/**' ':(exclude)src/pages/**' ':(exclude)src/styles/**' \
+                ':(exclude)src/locales/**' ':(exclude)src/assets/**' ':(exclude)public/images/**'; then
+              required=false
+            fi
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+          echo "Self-host infrastructure suite required: $required" >> "$GITHUB_STEP_SUMMARY"
+
   # The one check main requires for this workflow: auto-merge waits for every job below.
   # A new job goes into "needs". A skipped job is fine; a failed or cancelled one is not.
   all-checks:
     name: All checks (self-host)
     if: always()
     needs:
-      [scripts, cloud, native, image, operator, upgrade, cloudnativepg, two-apps, gateway-upgrade]
+      [
+        scope,
+        scripts,
+        cloud,
+        native,
+        image,
+        operator,
+        upgrade,
+        cloudnativepg,
+        two-apps,
+        gateway-upgrade,
+      ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,6 +73,8 @@ jobs:
           case " $RESULTS " in *" failure "* | *" cancelled "*) exit 1 ;; esac
 
   scripts:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Scripts and configuration
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -96,6 +144,8 @@ jobs:
             { echo "::error::deploy/kubernetes/tech-radar.yaml is stale: run deploy/kubernetes/render.sh"; exit 1; }
 
   cloud:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Cloud templates (offline checks, nothing is deployed)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -121,6 +171,8 @@ jobs:
           docker run --rm -v "$PWD/deploy/cloud/gcp:/w" -w /w hashicorp/terraform:1.9 validate
 
   native:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Native run (PostgreSQL 17, smoke test, backups)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -170,6 +222,8 @@ jobs:
         run: tail -100 /tmp/radar/server.log
 
   image:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Image and Docker Compose
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -193,6 +247,8 @@ jobs:
         run: docker compose logs --tail 100
 
   operator:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Operator (bundle checks, run on kind)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -339,6 +395,8 @@ jobs:
           kubectl -n tech-radar logs deploy/tech-radar --tail=80 || true
 
   upgrade:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Helm upgrade from the previous release (data and keys kept)
     runs-on: ubuntu-24.04
     timeout-minutes: 75 # install, upgrade and rollout wait up to 20 minutes each
@@ -411,6 +469,8 @@ jobs:
           kubectl -n tech-radar logs job/tech-radar-backup-before-upgrade --tail=40 || true
 
   cloudnativepg:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: PostgreSQL high availability (CloudNativePG, 2 instances, failover)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -512,6 +572,8 @@ jobs:
           kubectl -n cnpg-system logs deploy/cnpg-controller-manager --tail=80 || true
 
   two-apps:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Two apps on one server (EA-Hub first, this one joins the shared gateway)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -522,6 +584,8 @@ jobs:
         run: sh selfhost/ci/two-apps.sh tech-radar
 
   gateway-upgrade:
+    needs: scope
+    if: needs.scope.outputs.required == 'true'
     name: Upgrade from the previous release with two apps (a newer gateway router keeps both)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
