@@ -1,4 +1,6 @@
 <!-- E20E-POLICY-BEGIN -->
+
+```text
 E20E Development Instructions for AI Assistants
 Approved by the owner on January 2, 2027
 
@@ -86,6 +88,8 @@ This section applies only to E20E-Tools/Mimari-Main, E20E-Tools/Manhaji-Main, E2
 13. Completion report
 
 State what changed, which revision and environment you verified, what passed or failed, the backup and rollback status, and what remains. Separate isolated test results from live verification. Clearly state when no deployment occurred or when you could not verify a result.
+```
+
 <!-- E20E-POLICY-END -->
 
 # Agent instruction index
